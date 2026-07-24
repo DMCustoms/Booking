@@ -10,8 +10,6 @@ run_tests:
 
 deploy_application:
   stage: deploy
-  tags:
-    - vm-docker
   image: docker:latest
   script:
     - docker stop booking-backend || true
