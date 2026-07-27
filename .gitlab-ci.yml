@@ -5,17 +5,19 @@ stages:
 run_tests:
   stage: test
   image: maven:3.9-eclipse-temurin-21-alpine
+  variables:
+    SPRING_PROFILES_ACTIVE: "test" 
   script:
     - mvn clean test
 
 deploy_application:
   stage: deploy
   image: docker:latest
+  variables:
+    SPRING_PROFILES_ACTIVE: "prod"
   script:
-    - docker stop booking-backend || true
-    - docker rm booking-backend || true
-    - docker build -t booking-backend:latest .
-    - docker run -d --name booking-backend -p 8090:8090 booking-backend:latest
+    - export DB_PASSWORD=$DB_PASSWORD
+    - docker compose up -d
     - docker image prune -f
   only:
     - main
