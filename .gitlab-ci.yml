@@ -17,6 +17,7 @@ deploy_application:
     SPRING_PROFILES_ACTIVE: "prod"
   script:
     - export DB_PASSWORD=$DB_PASSWORD
+    - docker compose build --no-cache backend
     - docker compose up -d
     - docker image prune -f
   only:
