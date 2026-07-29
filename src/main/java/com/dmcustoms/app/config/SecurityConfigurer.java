@@ -14,7 +14,7 @@ public class SecurityConfigurer {
 
 	@Bean
 	@Profile({"dev", "test"})
-	SecurityFilterChain securityFilterChain(HttpSecurity http) {
+	SecurityFilterChain securityFilterChainTest(HttpSecurity http) {
 		return http
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/h2-console/**").permitAll()
@@ -25,6 +25,18 @@ public class SecurityConfigurer {
 				.headers(headers -> headers
 		            .frameOptions(frameOptions -> frameOptions.sameOrigin())
 		        )
+				.build();
+	}
+	
+	@Bean
+	@Profile("prod")
+	SecurityFilterChain securityFilterChainProd(HttpSecurity http) {
+		return http
+				.authorizeHttpRequests(auth -> auth
+						.requestMatchers(HttpMethod.GET, "/api/customer/search").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/customer/book").permitAll()
+						.anyRequest().authenticated())
+				.csrf(csrf -> csrf.disable())
 				.build();
 	}
 	
