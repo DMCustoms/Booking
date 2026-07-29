@@ -29,11 +29,11 @@ public class Booking {
 	
 	@NonNull
 	@Column(nullable = false)
-	private LocalDate arrival;
+	private LocalDate checkIn;
 	
 	@NonNull
 	@Column(nullable = false)
-	private LocalDate checkout;
+	private LocalDate checkOut;
 	
 	@NonNull
 	@ManyToOne
@@ -58,7 +58,7 @@ public class Booking {
 	private Instant timestamp;
 	
 	@NonNull
-	@Column(nullable = false, length = 128)
+	@Column(length = 128)
 	private String comment;
 
 }

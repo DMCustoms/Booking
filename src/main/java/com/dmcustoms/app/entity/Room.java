@@ -4,6 +4,8 @@ import com.dmcustoms.app.types.RoomType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -37,6 +39,7 @@ public class Room {
 	private Double cost;
 	
 	@NonNull
+	@Enumerated(EnumType.STRING)
 	private RoomType roomType;
 	
 	@NonNull
@@ -44,7 +47,7 @@ public class Room {
 	private Integer numberOfRooms;
 	
 	@NonNull
-	@Column(nullable = false, length = 256)
+	@Column(nullable = false, length = 1000)
 	private String description;
 
 }
