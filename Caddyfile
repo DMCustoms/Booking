@@ -1,3 +1,3 @@
 :80 {
-    reverse_proxy backend:${env.BACKEND_PORT}
+    reverse_proxy backend:${BACKEND_PORT}
 }
