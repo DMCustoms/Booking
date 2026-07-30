@@ -4,6 +4,8 @@ services:
     image: booking-backend
     build:
       context: .
+    ports:
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
     networks:
       app-network:
         ipv4_address: ${BACKEND_ADDR}
