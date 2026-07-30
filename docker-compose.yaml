@@ -33,26 +33,6 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
 
-  caddy:
-    build:
-      context: .
-      dockerfile: Dockerfile.caddy
-    container_name: caddy
-    ports:
-      - "443:443"
-      - "80:80"
-    volumes:
-      - caddy-data:/data
-      - caddy-config:/config
-    restart: unless-stopped
-    networks:
-      app-network:
-        ipv4_address: ${CADDY_ADDR}
-    depends_on:
-      - backend
-    environment:
-      - BACKEND_PORT=${BACKEND_PORT}
-
 networks:
   app-network:
     driver: bridge
@@ -64,5 +44,3 @@ networks:
 
 volumes:
   db-data:
-  caddy-data:
-  caddy-config:
