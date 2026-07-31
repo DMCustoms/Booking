@@ -13,10 +13,12 @@ services:
       database:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: prod
+      SPRING_PROFILES_ACTIVE: ${ACTIVE_PROFILE}
       SPRING_DATASOURCE_URL: jdbc:postgresql://${DB_ADDR}:${DB_PORT}/${DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      APP_JWT_SECRET_ACCESS: ${APP_JWT_SECRET_ACCESS}
+      APP_JWT_SECRET_REFRESH: ${APP_JWT_SECRET_REFRESH}
 
   database:
     image: postgres:16.0

@@ -13,8 +13,6 @@ run_tests:
 deploy_application:
   stage: deploy
   image: docker:latest
-  variables:
-    SPRING_PROFILES_ACTIVE: "prod"
   script:
     - export APP_JWT_SECRET_ACCESS=$APP_JWT_SECRET_ACCESS
     - export APP_JWT_SECRET_REFRESH=$APP_JWT_SECRET_REFRESH
