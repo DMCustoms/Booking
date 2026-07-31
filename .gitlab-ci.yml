@@ -16,6 +16,8 @@ deploy_application:
   variables:
     SPRING_PROFILES_ACTIVE: "prod"
   script:
+    - export APP_JWT_SECRET_ACCESS=$APP_JWT_SECRET_ACCESS
+    - export APP_JWT_SECRET_REFRESH=$APP_JWT_SECRET_REFRESH
     - export DB_PASSWORD=$DB_PASSWORD
     - docker compose build --no-cache backend
     - docker compose up -d

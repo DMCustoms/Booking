@@ -8,6 +8,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.dmcustoms.app.entity.Booking;
 import com.dmcustoms.app.entity.Customer;
@@ -15,13 +16,15 @@ import com.dmcustoms.app.entity.Room;
 import com.dmcustoms.app.repository.BookingRepository;
 import com.dmcustoms.app.repository.CustomerRepository;
 import com.dmcustoms.app.repository.RoomRepository;
+import com.dmcustoms.app.repository.UserRepository;
 
 @Configuration
 @Profile({"dev", "test"})
 public class DataLoader {
 
 	@Bean
-	CommandLineRunner loadTestData(CustomerRepository customerRepository, BookingRepository bookingRepository, RoomRepository roomRepository) {
+	CommandLineRunner loadTestData(CustomerRepository customerRepository, BookingRepository bookingRepository, 
+			RoomRepository roomRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
 		return args -> {
 			
 			Customer[] customers = new Customer[] {
@@ -43,7 +46,7 @@ public class DataLoader {
 			customerRepository.saveAll(Arrays.asList(customers));
 			
 			bookingRepository.saveAll(Arrays.asList(bookings));
-			
+
 		};
 	}
 	

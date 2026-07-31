@@ -5,11 +5,13 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import com.dmcustoms.app.entity.Booking;
 import com.dmcustoms.app.entity.Customer;
 import com.dmcustoms.app.entity.Room;
+import com.dmcustoms.app.exception.ResourceNotFoundException;
 import com.dmcustoms.app.exception.RoomAlreadyBookedException;
 import com.dmcustoms.app.repository.BookingRepository;
 import com.dmcustoms.app.repository.CustomerRepository;
@@ -37,6 +39,19 @@ public class BookingService {
 		Customer customer = customerRepository.findCustomerByPhoneNumber(phoneNumber).orElseGet(() -> customerRepository.save(new Customer(surName, name, lastName, phoneNumber, Instant.now())));
 		Booking booking = new Booking(checkInDate, checkOutDate, room, customer, (int) ChronoUnit.DAYS.between(checkInDate, checkOutDate), breakfast, Instant.now(), comment);
 		return bookingRepository.save(booking);
+	}
+	
+	@PreAuthorize("hasRole('ADMIN')")
+	public List<Booking> getBookings() {
+		return bookingRepository.findAll();
+	}
+	
+	@PreAuthorize("hasRole('ADMIN')")
+	public Booking changeBookingDate(Long id, LocalDate checkInDate, LocalDate checkOutDate) {
+		Booking book = bookingRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(String.format("No book with id: %d", id)));
+		book.setCheckIn(checkInDate);
+		book.setCheckOut(checkOutDate);
+		return bookingRepository.save(book);
 	}
 	
 }

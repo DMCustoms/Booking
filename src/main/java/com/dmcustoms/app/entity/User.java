@@ -2,6 +2,7 @@ package com.dmcustoms.app.entity;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
@@ -19,12 +20,14 @@ import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 @Entity(name = "users")
 @Getter
 @Setter
 @NoArgsConstructor
+@RequiredArgsConstructor
 public class User implements UserDetails {
 
 	private static final long serialVersionUID = 1L;
@@ -55,10 +58,13 @@ public class User implements UserDetails {
 	
 	@Transient
 	private Token token;
+	
+	@Transient
+	private List<GrantedAuthority> authorities = Arrays.asList(new SimpleGrantedAuthority("ROLE_ADMIN"));
 
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
-		return Arrays.asList(new SimpleGrantedAuthority("ADMIN"));
+		return this.authorities;
 	}
 
 	@Override
