@@ -1,0 +1,12 @@
+{"properties": [
+  {
+    "name": "app.jwt.secret.refresh",
+    "type": "java.lang.String",
+    "description": "Key to encrypt and decrypt refresh token"
+  },
+  {
+    "name": "app.jwt.secret.access",
+    "type": "java.lang.String",
+    "description": "Key to sign and verify access token"
+  }
+]}

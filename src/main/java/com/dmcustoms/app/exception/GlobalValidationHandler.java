@@ -14,13 +14,13 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.dmcustoms.app.dto.ValidationErrorResponse;
+import com.dmcustoms.app.dto.ErrorResponseDTO;
 
 @RestControllerAdvice
 public class GlobalValidationHandler {
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<ValidationErrorResponse> handleValidationExceptions(MethodArgumentNotValidException ex) {
+	public ResponseEntity<ErrorResponseDTO> handleValidationExceptions(MethodArgumentNotValidException ex) {
 		
 		Map<String, String> errors = new HashMap<String, String>();
 		
@@ -35,7 +35,7 @@ public class GlobalValidationHandler {
 			errors.put(fieldName, errorMessage);
 		});
 		
-		ValidationErrorResponse errorResponse = new ValidationErrorResponse(HttpStatus.BAD_REQUEST.value(), "Validation error", errors);
+		ErrorResponseDTO errorResponse = new ErrorResponseDTO(HttpStatus.BAD_REQUEST.value(), "Validation error", errors);
 		
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
 	}
@@ -57,4 +57,24 @@ public class GlobalValidationHandler {
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error while parsing JSON");
 	}
 	
+	@ExceptionHandler(ResourceNotFoundException.class)
+	public ResponseEntity<ErrorResponseDTO> resourceNotFoundExceptionHandler(ResourceNotFoundException ex) {
+		ErrorResponseDTO errorResponse = new ErrorResponseDTO(HttpStatus.BAD_REQUEST.value(), "Resource not found", Map.of("Message", ex.getMessage()));
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+	}
+	
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+

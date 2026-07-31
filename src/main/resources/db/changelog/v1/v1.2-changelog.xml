@@ -22,4 +22,19 @@
             </column>
         </createTable>
     </changeSet>
+    <changeSet author="DMCustoms" id="v1.2-2">
+		<createTable tableName="deactivated_token">
+			<column name="id" type="uuid">
+				<constraints primaryKey="true" />
+			</column>
+			<column name="keep_until" type="timestamp"></column>
+		</createTable>
+		<sql>
+			ALTER TABLE deactivated_token ADD CONSTRAINT chk_keep_until CHECK
+			(keep_until > now());
+		</sql>
+	</changeSet>
+	<changeSet  author="DMCustoms" id="v1.2-3">
+    	<loadData tableName="users" file="db/data/users.csv"/>
+	</changeSet>
 </databaseChangeLog>
