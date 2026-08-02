@@ -40,7 +40,7 @@ public class CustomerController {
 	public ResponseEntity<BookResponseDTO> bookRoom(@Valid @RequestBody BookRequestDTO bookRequestDTO) {
 		Booking book = bookingService.bookRoom(bookRequestDTO.getRoomNumber(), bookRequestDTO.getCheckInDate(), bookRequestDTO.getCheckOutDate(), bookRequestDTO.getBreakfast(), 
 				bookRequestDTO.getComment(), bookRequestDTO.getSurName(), bookRequestDTO.getName(), bookRequestDTO.getLastName(), bookRequestDTO.getPhoneNumber());
-		BookResponseDTO bookToResponse = new BookResponseDTO(book.getCheckIn(), book.getCheckOut(), book.getRoom().getNumber(), 
+		BookResponseDTO bookToResponse = new BookResponseDTO(book.getRoom().getNumber(), book.getCheckIn(), book.getCheckOut(), 
 				book.getNumberOfDays(), book.getBreakfast(), book.getComment());
 		return ResponseEntity.status(HttpStatus.OK).body(bookToResponse);
 	}

@@ -40,11 +40,6 @@ public class GlobalValidationHandler {
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
 	}
 	
-	@ExceptionHandler(RoomAlreadyBookedException.class)
-	public ResponseEntity<String> handleRoomBookingConflict(RoomAlreadyBookedException ex) {
-		return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
-	}
-	
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	public ResponseEntity<String> handleJSONDateMappingException(HttpMessageNotReadableException ex) {
 		if (ex.getCause() instanceof InvalidFormatException invalidFormatException) {
@@ -59,10 +54,16 @@ public class GlobalValidationHandler {
 	
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<ErrorResponseDTO> resourceNotFoundExceptionHandler(ResourceNotFoundException ex) {
-		ErrorResponseDTO errorResponse = new ErrorResponseDTO(HttpStatus.BAD_REQUEST.value(), "Resource not found", Map.of("Message", ex.getMessage()));
+		ErrorResponseDTO errorResponse = new ErrorResponseDTO(HttpStatus.BAD_REQUEST.value(), "Exception has occured", Map.of("Message", ex.getMessage()));
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
 	}
-	
+
+	@ExceptionHandler(RoomAlreadyBookedException.class)
+	public ResponseEntity<ErrorResponseDTO> handleRoomBookingConflict(RoomAlreadyBookedException ex) {
+		ErrorResponseDTO errorResponse = new ErrorResponseDTO(HttpStatus.BAD_REQUEST.value(), "Exception has occured", Map.of("Message", ex.getMessage()));
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+	}
+
 }
 
 

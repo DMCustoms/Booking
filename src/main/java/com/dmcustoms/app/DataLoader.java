@@ -28,9 +28,9 @@ public class DataLoader {
 		return args -> {
 			
 			Customer[] customers = new Customer[] {
-				new Customer("Мещеряков", "Дмитрий", "Игоревич", "8-951-822-64-54", Instant.now()),
-				new Customer("Иванов", "Сергей", "Петрович", "8-908-634-87-95", Instant.now()),
-				new Customer("Картушев", "Виктор", "Александрович", "8-939-555-43-07", Instant.now())
+				new Customer("Мещеряков", "Дмитрий", "Игоревич", "8-888-888-88-88", Instant.now()),
+				new Customer("Иванов", "Сергей", "Петрович", "8-888-888-88-88", Instant.now()),
+				new Customer("Картушев", "Виктор", "Александрович", "8-888-888-88-88", Instant.now())
 			};
 			
 			Room room1 = roomRepository.getReferenceById(12L);

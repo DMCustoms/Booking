@@ -1,0 +1,582 @@
+openapi: 3.0.4
+info:
+  title: Система бронирования гостиничных номеров
+  description: |-
+    Бэкенд-часть системы бронирования гостиничных номеров.
+  
+    Связанные ссылки:
+    - [GitHub](https://github.com/DMCustoms/Booking)
+  contact:
+    email: sve16514968@yandex.ru
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8090/api
+tags:
+  - name: customer
+    description: "Эндпоинты клиента"
+  - name: admin
+    description: "Эндпоинты администратора системы"
+  - name: auth
+    description: "Эндпоинты аутентификации"
+paths:
+  /customer/search:
+   get:
+    tags:
+      - customer
+    summary: "Найти номера"
+    description: "Поиск доступных для бронирования номеров по количеству человек и дате заселения"
+    operationId: searchRooms
+    parameters:
+      - name: guestCount
+        in: query
+        description: "Количество гостей (от 1 до 4)"
+        required: true
+        schema:
+          type: integer
+          example: 2
+      - name: checkInDate
+        in: query
+        description: "Дата заселения в формате YYYY-MM-DD"
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2026-08-05'
+      - name: checkOutDate
+        in: query
+        description: "Дата выселения в формате YYYY-MM-DD"
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2026-08-05'
+    responses:
+      '200':
+        description: "Успешно"
+        content:
+          application\json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/RoomsResponseDTO'
+      '400':
+        description: "Ошибка валидации входных данных"
+        content:
+          application\json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponseDTO'
+
+  /customer/book:
+    post:
+      tags:
+        - customer
+      summary: "Забронировать номер"
+      description: "Забронировать выбранный номер"
+      operationId: bookRoom
+      requestBody:
+        description: "Тело запроса должно содержать выбранный номер, даты заселения и выселения, дополнительную информацию по бронированию и данные постояльца"
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookRequestDTO'
+        required: true
+      responses:
+        '200':
+          description: "Номер забронирован успешно"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookResponseDTO'
+        '400':
+          description: "Ошибки валидации входных данных / Номер уже забронирован"
+          content:
+            application\json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+              examples:
+                roomAlreadyBooked:
+                  summary: "Номер уже забронирован"
+                  value:
+                    statusCode: 400
+                    message: "Exception has occured"
+                    errors:
+                      Message: "This room is already booked"
+                checkOutAfterCheckIn:
+                  summary: "Дата заезда позже даты выезда"
+                  value:
+                    statusCode: 400
+                    message: "Validation error"
+                    errors:
+                      bookRequestDTO: "Checkout date must be after than checkin date"
+                missingRequiredFields:
+                  summary: "Отсутствуют обязательные поля"
+                  value:
+                    statusCode: 400
+                    message: "Validation error"
+                    errors:
+                      checkOutDate: "Checkout date is required"
+                      breakfast: "Breakfast is required"
+                incorrectPhoneNumber:
+                  summary: "Неверный формат телефонного номера"
+                  value:
+                    statusCode: 400
+                    message: "Validation error"
+                    errors:
+                      phoneNumber: "Incorrect number format, use 8-888-888-88-88"
+
+  /admin/bookings:
+    get:
+      tags:
+        - admin
+      summary: "Получить список всех бронирований"
+      description: "Получение списка всех бронирований. Требуются привилегии администратора"
+      operationId: bookings
+      parameters:
+        - name: Authorization
+          in: header
+          required: true
+          description: "Токен доступа"
+          schema:
+            type: string
+            example: "eyJraWQiOiI2YTU0YWJjMC0yODU2LTQ3NGYtODM1Ni1kYjk3NWVmOTJlNjAiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBib29raW5nLmNvbSIsImV4cCI6MTc4NTY4OTQzOCwiaWF0IjoxNzg1Njg5MTM4LCJqdGkiOiI2YTU0YWJjMC0yODU2LTQ3NGYtODM1Ni1kYjk3NWVmOTJlNjAiLCJhdXRob3JpdGllcyI6WyJKV1RfQUNDRVNTIl19.k8TfrLjo-cTnlTjmjFuxYNCRCrgcZl0vB-MYWu0qCtA"
+      responses:
+        '200':
+          description: "Успешно"
+          content:
+            application\json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookingDTO'
+        '403':
+          description: "Ошибка валидации токена доступа"  
+
+  /admin/change:
+    patch:
+      tags:
+        - admin
+      summary: "Изменить даты бронирования"
+      description: "Изменение дат заселения и выселения для конкретного бронирования. Требуются привилегии администратора"
+      operationId: change
+      parameters:
+        - name: Authorization
+          in: header
+          required: true
+          description: "Токен доступа"
+          schema:
+            type: string
+            example: "eyJraWQiOiI2YTU0YWJjMC0yODU2LTQ3NGYtODM1Ni1kYjk3NWVmOTJlNjAiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBib29raW5nLmNvbSIsImV4cCI6MTc4NTY4OTQzOCwiaWF0IjoxNzg1Njg5MTM4LCJqdGkiOiI2YTU0YWJjMC0yODU2LTQ3NGYtODM1Ni1kYjk3NWVmOTJlNjAiLCJhdXRob3JpdGllcyI6WyJKV1RfQUNDRVNTIl19.k8TfrLjo-cTnlTjmjFuxYNCRCrgcZl0vB-MYWu0qCtA"
+      requestBody:
+        description: "Тело запроса должно содержать id выбранного бронирования, новые даты заселения и выселения"
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeBookingDateDTO'
+        required: true
+      responses:
+        '200':
+          description: "Успешно"
+          content:
+            application\json:
+              schema:
+                $ref: '#/components/schemas/BookingDTO'
+              example:
+                id: 1
+                checkInDate: "2026-08-05"
+                checkOutDate: "2026-08-20"
+                number: 112
+                cost: 5680.0
+                numberOfDays: 4
+                breakfast: true
+                timeStamp: "2026-08-02T16:46:54.541431Z"
+                comment: ""
+                surName: "Мещеряков"
+                name: "Дмитрий"
+                lastName: "Игоревич"
+                phoneNumber: "8-888-888-88-88"
+        '400':
+          description: "Ошибки валидации входных данных"
+          content:
+            application\json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+              examples:
+                idIsRequired:
+                  summary: "Id бронирования необходим"
+                  value:
+                    statusCode: 400
+                    message: "Validation error"
+                    errors:
+                      Message: "Book id is required"
+                checkinDateIsRequired:
+                  summary: "Дата заезда необходима"
+                  value:
+                    statusCode: 400
+                    message: "Validation error"
+                    errors:
+                      Message: "Checkin date is required"
+                checkoutDateIsRequired:
+                  summary: "Дата выезда необходима"
+                  value:
+                    statusCode: 400
+                    message: "Validation error"
+                    errors:
+                      checkOutDate: "Checkout date is required"
+                checkOutAfterCheckIn:
+                  summary: "Дата заезда позже даты выезда"
+                  value:
+                    statusCode: 400
+                    message: "Validation error"
+                    errors:
+                      bookRequestDTO: "Checkout date must be after than checkin date"
+        '403':
+          description: "Ошибка валидации токена доступа"                    
+  
+  /auth/login:
+    post:
+      tags:
+        - auth
+      summary: "Войти"
+      description: "Получение JWT-токенов доступа и обновления по паре email/пароль"
+      operationId: login
+      requestBody:
+        description: "Тело запроса должно содержать пару email/пароль"
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredentialsDTO'
+        required: true
+      responses:
+        '200':
+          description: "Клиент аутентифицирован успешно"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenDTO'
+        '400':
+          description: "Ошибка аутентификации (неверный email/пароль)"
+          content:
+            application\json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+              example:
+                  value:
+                    statusCode: 401
+                    message: "Authorization failed"
+                    errors:
+                      Message: "Bad credentials"
+
+  /auth/refresh:
+    post:
+      tags:
+        - auth
+      summary: "Обновить токен"
+      description: "Получение нового JWT-токена доступа. В заголовке Authorization должен быть передан токен обновления"
+      operationId: refresh
+      parameters:
+        - name: Authorization
+          in: header
+          required: true
+          description: "Токен обновления"
+          schema:
+            type: string
+            example: "eyJraWQiOiI5YmVjZmYwZC1kMTE4LTRmZTEtODViYS01ODdhZDIyMTljMGQiLCJlbmMiOiJBMTI4R0NNIiwiYWxnIjoiZGlyIn0..KsIJmZGEteN4xquO.2mc-rJwu1iGzfCNeXN-TDlaRClVVFnJJTH4r4g8OIi8LUqRtb2wvFuTcaNswI_0XXZ6iI4PPvuHdL2_fnYV3RIRRt-lE32p3xmyNBHqepiXnDAIsW8GM46Og12AZQqHViWRYfk_o3vtkRE00StUwB_DaP2LlMMfbbAjPA2FeMEkJ95LvKebkcUP5QFA54pzA-UDLXPg.MMdX0rp0H-19RGHQgKaPTA"
+      responses:
+        '200':
+          description: "Токен обновлен успешно"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessTokenDTO'  
+        '403':
+          description: "Ошибка валидации токена обновления"
+
+  /auth/logout:
+    post:
+      tags:
+       - auth
+      summary: "Выйти"
+      description: "Выполнение выхода. В заголовке Authorization должен быть передан токен обновления. Все ассоциированные с ним токены доступа блокируются"
+      operationId: logout
+      parameters:
+        - name: Authorization
+          in: header
+          required: true
+          description: "Токен обновления"
+          schema:
+            type: string
+            example: "eyJraWQiOiI5YmVjZmYwZC1kMTE4LTRmZTEtODViYS01ODdhZDIyMTljMGQiLCJlbmMiOiJBMTI4R0NNIiwiYWxnIjoiZGlyIn0..KsIJmZGEteN4xquO.2mc-rJwu1iGzfCNeXN-TDlaRClVVFnJJTH4r4g8OIi8LUqRtb2wvFuTcaNswI_0XXZ6iI4PPvuHdL2_fnYV3RIRRt-lE32p3xmyNBHqepiXnDAIsW8GM46Og12AZQqHViWRYfk_o3vtkRE00StUwB_DaP2LlMMfbbAjPA2FeMEkJ95LvKebkcUP5QFA54pzA-UDLXPg.MMdX0rp0H-19RGHQgKaPTA"
+      responses:
+        '200':
+          description: "Выход произведен успешно" 
+        '403':
+          description: "Ошибка валидации токена обновления"
+
+components:
+  schemas:
+
+    RoomsResponseDTO:
+      description: "DTO, используемый для пересылки информации о доступных номерах клиенту"
+      type: object
+      properties:
+        number:
+          type: integer
+          description: "Номер комнаты в отеле"
+          example: 209
+        capacity:
+          type: integer
+          description: "Вместимость номера (варьируется в пределах от 1 до 4)"
+          example: 4
+        cost:
+          type: number
+          format: double
+          description: "Стоимость проживания в номере за сутки"
+          example: 8270.0
+        roomType:
+          type: string
+          description: "Тип номера. Может принимать одно из значений: SINGLE, STANDARD, STANDARD_PLUS, WORK,  COMFORT, FAMILY, DELUKS, LUKS, APPARTMENTS"
+          example: "WORK"
+        numberOfRooms:
+          type: integer
+          description: "Количество комнат в номере"
+          example: 2
+        description:
+          type: string
+          description: "Описание номера"
+          example: "Двухкомнатный номер. В номере четыре односпальные кровати, санузел с душем и ванной. Led TV, мини-холодильник, кондиционер, сейф, фен, телефон. Номер без балкона."
+      
+    ErrorResponseDTO:
+      description: "DTO, используемый для формирования ответа об ошибках валидации/доступа к ресурсам. Для ошибок валидации по ключу errors может быть доступно переменное количество значений, отражающих конкретное поле, на котором произошла ошибка валидации"
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          description: "Статус-код Http-ответа"
+          example: 400
+        message:
+          type: string
+          description: "Сообщение, передаваемое в исключение"
+          example: "Validation error"
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            guestCount: "Value must be less or equals 4"
+
+    BookingDTO:
+      description: "DTO, используемый для пересылке информации о бронированиях"
+      type: object
+      properties:
+        id:
+          type: long
+          description: "Id"
+          example: 2
+        checkInDate:
+          type: string
+          format: date
+          description: "Дата заселения в формате YYYY-MM-DD"
+          example: "2026-08-04"
+        checkOutDate:
+          type: string
+          format: date
+          description: "Дата выселения в формате YYYY-MM-DD"
+          example: "2026-08-14"
+        number:
+          type: integer
+          description: "Номер комнаты в отеле"
+          example: 309
+        cost:
+          type: number
+          format: double
+          description: "Стоимость проживания в номере за сутки"
+          example: 13680.0
+        numberOfDays:
+          type: integer
+          description: "Количество дней, на которое оформлено бронирование"
+          example: 10
+        breakfast:
+          type: boolean
+          description: "Включать ли завтрак в бронирование"
+          example: true
+        timestamp:
+          type: string
+          format: instant
+          description: "Метка времени"
+          example: "2026-08-02T16:46:54.541456Z"
+        comment:
+          type: string
+          description: "Комментарий к бронированию"
+          example: ""
+        surName:
+          type: string
+          description: "Фамилия постояльца"
+          example: "Иванов"
+        name:
+          type: string
+          description: "Имя постояльца"
+          example: "Сергей"
+        lastName:
+          type: string
+          description: "Отчество постояльца"
+          example: "Петрович"
+        phoneNumber:
+          type: string
+          description: "Номер телефона в формате 8-888-888-88-88"
+          pattern: '^8-\d{3}-\d{3}-\d{2}-\d{2}$'
+          example: '8-888-888-88-88'  
+          
+    BookRequestDTO:
+      description: "DTO, используемый для формирования запроса на бронирование выбранного номера"
+      type: object
+      properties:
+        roomNumber: 
+          type: integer
+          description: "Номер комнаты в системе нумерации отеля"
+          example: 107
+        checkInDate:
+          type: string
+          format: date
+          description: "Дата заселения в формате YYYY-MM-DD"
+          example: "2026-08-05"
+        checkOutDate:
+          type: string
+          format: date
+          description: "Дата выселения в формате YYYY-MM-DD"
+          example: "2026-08-10"
+        breakfast:
+          type: boolean
+          description: "Включать ли завтрак в бронирование"
+          example: true
+        comment:
+          type: string
+          description: "Комментарий к бронированию"
+          example: ""
+        surName:
+          type: string
+          description: "Фамилия постояльца"
+          example: "Воскобойников"
+        name:
+          type: string
+          description: "Имя постояльца"
+          example: "Виктор"
+        lastName:
+          type: string
+          description: "Отчество постояльца"
+          example: "Александрович"
+        phoneNumber:
+          type: string
+          description: "Номер телефона в формате 8-888-888-88-88"
+          pattern: '^8-\d{3}-\d{3}-\d{2}-\d{2}$'
+          example: '8-888-888-88-88'
+      required:
+        - roomNumber
+        - checkInDate
+        - checkOutDate
+        - breakfast
+        - surName
+        - name
+        - phoneNumber
+
+    BookResponseDTO:
+      description: "DTO, используемый для формирования ответа от сервера, подтверждающего бронирование номера"
+      type: object
+      properties:
+        roomNumber: 
+          type: integer
+          description: "Номер комнаты в системе нумерации отеля"
+          example: 107
+        checkInDate:
+          type: string
+          format: date
+          description: "Дата заселения в формате YYYY-MM-DD"
+          example: "2026-08-05"
+        checkOutDate:
+          type: string
+          format: date
+          description: "Дата выселения в формате YYYY-MM-DD"
+          example: "2026-08-10"
+        numberOfDays:
+          type: integer
+          description: "Количество дней, на которое оформлено бронирование"
+          example: 5
+        breakfast:
+          type: boolean
+          description: "Включать ли завтрак в бронирование"
+          example: true
+        comment:
+          type: string
+          description: "Комментарий к бронированию"
+          example: ""
+
+    ChangeBookingDateDTO:
+      description: "DTO, используемый для формирования запроса на изменение дат бронирования"
+      type: object
+      properties:
+          id:
+            type: long
+            description: "Id"
+            example: 1
+          checkInDate:
+            type: string
+            format: date
+            description: "Дата заселения в формате YYYY-MM-DD"
+            example: "2026-08-05"
+          checkOutDate:
+            type: string
+            format: date
+            description: "Дата выселения в формате YYYY-MM-DD"
+            example: "2026-08-20"
+
+    CredentialsDTO:
+      description: "DTO, используемый для передачи пары email/пароль в теле POST-запроса"
+      type: object
+      properties:
+        email:
+          type: string
+          description: "Электронная почта"
+          example: "admin@booking.com"
+        password:
+          type: string
+          description: "Пароль"
+          example: "Zxcursed!1"
+      required:
+        - email
+        - password
+    
+    TokenDTO:
+      description: "DTO, используемый для передачи JWT-токенов доступа и обновления аутентифицировавшемуся пользователю"
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: "Токен доступа"
+          example: "eyJraWQiOiJkNDZmZTc0OS04MTJjLTRjZTItYmFlNS1mZDQ2N2I0OWUxYTkiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBib29raW5nLmNvbSIsImV4cCI6MTc4NTY4NDYyMSwiaWF0IjoxNzg1Njg0MzIxLCJqdGkiOiJkNDZmZTc0OS04MTJjLTRjZTItYmFlNS1mZDQ2N2I0OWUxYTkiLCJhdXRob3JpdGllcyI6WyJKV1RfQUNDRVNTIl19.ye46m6MfXlxmwJxGUf9yIrFgYtiH1HAh2kpChCCNz8U"
+        accessTokenExpiredAt:
+          type: string
+          format: instant
+          description: "Срок действия токена доступа"
+          example: "2026-08-02T15:30:21.559131071Z"
+        refreshToken:
+          type: string
+          description: "Токен обновления"
+          example: "eyJraWQiOiJkNDZmZTc0OS04MTJjLTRjZTItYmFlNS1mZDQ2N2I0OWUxYTkiLCJlbmMiOiJBMTI4R0NNIiwiYWxnIjoiZGlyIn0..1KwlJDhqBukAMOlE.eSEa57_5mOgG_US4_lgrYt41DKnUlTLnnZJuNqprcfh4YwCdUCYF_whgKjLKGPJfh2SmPXHbbSfICEgIzEGzVsRn-kiOOiGDl4BjeIzM1nB5owmItFQjEIZSQ8X6lKYjExBwJR__vatyOKkfpJpV9izQTbQxAIjRJijSqYF1bMNDOX6oWqFAjIC7ykHqvcPGjR5smnU.4Ix0b3Y6M7Vhoou27tziVA"
+        refreshTokenExpiredAt:
+          type: string
+          format: instant
+          description: "Срок действия токена обновления"
+          example: "2026-09-01T15:25:21.558787692Z"  
+
+    AccessTokenDTO:
+      description: "DTO, используемый для передачи нового JWT-токена доступа взамен истекшего"
+      type: object
+      properties:
+        token:
+          type: string
+          description: "Токен доступа"
+          example: "eyJraWQiOiI5YmVjZmYwZC1kMTE4LTRmZTEtODViYS01ODdhZDIyMTljMGQiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBib29raW5nLmNvbSIsImV4cCI6MTc4NTY4NTgwMSwiaWF0IjoxNzg1Njg1NTAxLCJqdGkiOiI5YmVjZmYwZC1kMTE4LTRmZTEtODViYS01ODdhZDIyMTljMGQiLCJhdXRob3JpdGllcyI6WyJKV1RfQUNDRVNTIl19.BrhyBQn9MY8PHtHmidxKVX6oWb6CuYZwVz4sTHFMAcM"
+        expiredAt:
+          type: string
+          format: instant
+          description: "Срок действия токена доступа"
+          example: "2026-08-02T15:50:01.777154519Z"

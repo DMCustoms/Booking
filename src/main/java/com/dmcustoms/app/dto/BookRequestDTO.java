@@ -48,7 +48,7 @@ public class BookRequestDTO implements DateRange {
 	private final String lastName;
 	
 	@NotBlank(message = "Phone number is required")
-	@Pattern(regexp = "^8-\\d{3}-\\d{3}-\\d{2}-\\d{2}$", message = "Uncorrect number format, use 8-888-888-88-88")
+	@Pattern(regexp = "^8-\\d{3}-\\d{3}-\\d{2}-\\d{2}$", message = "Incorrect number format, use 8-888-888-88-88")
 	private final String phoneNumber;
 	
 }

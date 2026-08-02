@@ -1,6 +1,7 @@
 package com.dmcustoms.app.config;
 
 import java.text.ParseException;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +19,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
 
 import com.dmcustoms.app.jwt.core.JwtAuthenticationConfigurer;
 import com.dmcustoms.app.jwt.serializer.AccessTokenDeserializer;
@@ -89,6 +91,15 @@ public class SecurityConfigurer {
 				.headers(headers -> headers
 		            .frameOptions(frameOptions -> frameOptions.sameOrigin())
 		        )
+				.cors(cors -> cors.configurationSource(request -> {
+					CorsConfiguration config = new CorsConfiguration();
+					config.setAllowedOriginPatterns(List.of("*"));
+					config.setAllowedMethods(List.of("*"));
+					config.setAllowedHeaders(List.of("*"));
+					config.setAllowCredentials(true);
+					return config;
+					
+				}))
 				.build();
 	}
 	

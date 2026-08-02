@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationServiceException;
@@ -15,6 +16,7 @@ import org.springframework.security.web.authentication.AbstractAuthenticationPro
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import com.dmcustoms.app.dto.CredentialsDTO;
+import com.dmcustoms.app.dto.ErrorResponseDTO;
 import com.dmcustoms.app.dto.TokenDTO;
 import com.dmcustoms.app.jwt.core.Token;
 import com.dmcustoms.app.jwt.factory.AccessTokenFactory;
@@ -82,10 +84,7 @@ public class LoginFilter extends AbstractAuthenticationProcessingFilter {
 	@Override
 	protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response,
 			AuthenticationException failed) throws IOException, ServletException {
-		Map<String, String> errorResponse = Map.of(
-                "error", "Unauthorized",
-                "message", failed.getMessage()
-        );
+		ErrorResponseDTO errorResponse = new ErrorResponseDTO(HttpStatus.UNAUTHORIZED.value(), "Authorization failed", Map.of("Message", failed.getMessage()));
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         this.objectMapper.writeValue(response.getWriter(), errorResponse);
