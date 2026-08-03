@@ -68,7 +68,7 @@ class BookingApplicationTests {
 		BookRequestDTO object = new BookRequestDTO(310, LocalDate.parse("2026-08-05"), LocalDate.parse("2026-08-10"), true, "", "Семенов", "Сергей", "Петрович", "8-928-112-13-07");
 		this.mockMvc.perform(post("/api/customer/book").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
-				.andExpect(status().isConflict());
+				.andExpect(status().isBadRequest());
 	}
 	
 	@Test
@@ -150,25 +150,3 @@ class BookingApplicationTests {
 	}
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

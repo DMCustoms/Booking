@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.dmcustoms.app.entity.Booking;
 import com.dmcustoms.app.entity.Customer;
@@ -17,7 +18,6 @@ import com.dmcustoms.app.repository.BookingRepository;
 import com.dmcustoms.app.repository.CustomerRepository;
 import com.dmcustoms.app.repository.RoomRepository;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
