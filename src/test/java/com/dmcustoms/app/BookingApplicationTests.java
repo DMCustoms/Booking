@@ -7,10 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDate;
 
-import org.springframework.context.ApplicationContext;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithUserDetails;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,41 +29,52 @@ class BookingApplicationTests {
 	@Autowired
 	private ObjectMapper objectMapper;
 	
+	@Autowired
 	private MockMvc mockMvc;
 	
-	@BeforeEach
-	void setUp(ApplicationContext applicationContext) {
-		this.mockMvc = applicationContext.getBean(MockMvc.class);
+	private LocalDate checkInDate;
+	
+	private LocalDate checkOutDate;
+	
+	private LocalDate newCheckInDate;
+	
+	private LocalDate newCheckOutDate;
+	
+	public BookingApplicationTests() {
+		checkInDate = LocalDate.now().plusDays(1);
+		checkOutDate = checkInDate.plusDays(10);
+		newCheckInDate = LocalDate.now().plusDays(7);
+		newCheckOutDate = LocalDate.now().plusDays(12);
 	}
 
 	@Test
 	void test_customer_searchRooms_tooManyGuests() throws Exception {
-		this.mockMvc.perform(get("/api/customer/search?guestCount=5&checkInDate=2026-08-05&checkOutDate=2026-08-10")).andExpect(status().isBadRequest());
+		this.mockMvc.perform(get("/api/customer/search?guestCount=5&checkInDate=" + checkOutDate.toString() + "&checkOutDate=" + checkInDate.toString())).andExpect(status().isBadRequest());
 	}
 	
 	@Test
 	void test_customer_searchRooms_uncorrectDateFormat() throws Exception {
-		this.mockMvc.perform(get("/api/customer/search?guestCount=2&checkInDate=05.08.2026&checkOutDate=2026-08-10")).andExpect(status().isBadRequest());
+		this.mockMvc.perform(get("/api/customer/search?guestCount=2&checkInDate=05.08.2026&checkOutDate=" + checkOutDate)).andExpect(status().isBadRequest());
 	}
 	
 	@Test
 	void test_customer_searchRooms_checkInDateInPast() throws Exception {
-		this.mockMvc.perform(get("/api/customer/search?guestCount=2&checkInDate=2026-07-05&checkOutDate=2026-08-10")).andExpect(status().isBadRequest());
+		this.mockMvc.perform(get("/api/customer/search?guestCount=2&checkInDate=" + checkInDate.minusDays(10) + "&checkOutDate=" + checkOutDate)).andExpect(status().isBadRequest());
 	}
 	
 	@Test
 	void test_customer_searchRooms_checkInDateIsAfterThanCheckOutDate() throws Exception {
-		this.mockMvc.perform(get("/api/customer/search?guestCount=2&checkInDate=2026-08-10&checkOutDate=2026-08-05")).andExpect(status().isBadRequest());
+		this.mockMvc.perform(get("/api/customer/search?guestCount=2&checkInDate=" + checkOutDate.toString() + "&checkOutDate=" + checkInDate.toString())).andExpect(status().isBadRequest());
 	}
 	
 	@Test
 	void test_customer_searchRooms_ok() throws Exception {
-		this.mockMvc.perform(get("/api/customer/search?guestCount=2&checkInDate=2026-08-05&checkOutDate=2026-08-10")).andExpect(status().isOk());
+		this.mockMvc.perform(get("/api/customer/search?guestCount=2&checkInDate=" + checkInDate.toString() + "&checkOutDate=" + checkOutDate.toString())).andExpect(status().isOk());
 	}
 	
 	@Test
 	void test_customer_bookRoom_roomIsAlreadyBooked() throws Exception {
-		BookRequestDTO object = new BookRequestDTO(310, LocalDate.parse("2026-08-05"), LocalDate.parse("2026-08-10"), true, "", "Семенов", "Сергей", "Петрович", "8-928-112-13-07");
+		BookRequestDTO object = new BookRequestDTO(310, checkInDate, checkOutDate, true, "", "Семенов", "Сергей", "Петрович", "8-928-112-13-07");
 		this.mockMvc.perform(post("/api/customer/book").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isBadRequest());
@@ -73,7 +82,7 @@ class BookingApplicationTests {
 	
 	@Test
 	void test_customer_bookRoom_incorrectPhoneNumberFormat() throws Exception {
-		BookRequestDTO object = new BookRequestDTO(102, LocalDate.parse("2026-08-05"), LocalDate.parse("2026-08-10"), true, "", "Семенов", "Сергей", "Петрович", "89281121307");
+		BookRequestDTO object = new BookRequestDTO(102, checkInDate, checkOutDate, true, "", "Семенов", "Сергей", "Петрович", "89281121307");
 		this.mockMvc.perform(post("/api/customer/book").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isBadRequest());
@@ -81,7 +90,7 @@ class BookingApplicationTests {
 	
 	@Test
 	void test_customer_bookRoom_blankRequiredFields() throws Exception {
-		BookRequestDTO object = new BookRequestDTO(102, LocalDate.parse("2026-08-05"), LocalDate.parse("2026-08-10"), true, "", "", "", "Петрович", "");
+		BookRequestDTO object = new BookRequestDTO(102, checkInDate, checkOutDate, true, "", "", "", "Петрович", "");
 		this.mockMvc.perform(post("/api/customer/book").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isBadRequest());
@@ -89,7 +98,7 @@ class BookingApplicationTests {
 	
 	@Test
 	void test_customer_bookRoom_checkInDateIsAfterThanCheckOutDate() throws Exception {
-		BookRequestDTO object = new BookRequestDTO(102, LocalDate.parse("2026-08-10"), LocalDate.parse("2026-08-05"), true, "", "Семенов", "Сергей", "Петрович", "8-928-112-13-07");
+		BookRequestDTO object = new BookRequestDTO(102, checkOutDate, checkInDate, true, "", "Семенов", "Сергей", "Петрович", "8-928-112-13-07");
 		this.mockMvc.perform(post("/api/customer/book").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isBadRequest());
@@ -97,7 +106,7 @@ class BookingApplicationTests {
 	
 	@Test
 	void test_customer_bookRoom_ok_existingUser() throws Exception {
-		BookRequestDTO object = new BookRequestDTO(102, LocalDate.parse("2026-08-05"), LocalDate.parse("2026-08-10"), true, "", "Мещеряков", "Дмитрий", "Игоревич", "8-951-822-64-54");
+		BookRequestDTO object = new BookRequestDTO(102, checkInDate, checkOutDate, true, "", "Мещеряков", "Дмитрий", "Игоревич", "8-951-822-64-54");
 		this.mockMvc.perform(post("/api/customer/book").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isOk());
@@ -106,7 +115,7 @@ class BookingApplicationTests {
 	
 	@Test
 	void test_customer_bookRoom_ok_newUser() throws Exception {
-		BookRequestDTO object = new BookRequestDTO(102, LocalDate.parse("2026-08-05"), LocalDate.parse("2026-08-10"), true, "", "Семенов", "Сергей", "Петрович", "8-928-112-13-07");
+		BookRequestDTO object = new BookRequestDTO(102, checkInDate, checkOutDate, true, "", "Семенов", "Сергей", "Петрович", "8-928-112-13-07");
 		this.mockMvc.perform(post("/api/customer/book").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isOk());
@@ -125,7 +134,7 @@ class BookingApplicationTests {
 	
 	@Test
 	void test_admin_changeBookingDates_unauthorized() throws Exception {
-		ChangeBookingDateDTO object = new ChangeBookingDateDTO(1L, LocalDate.parse("2026-08-15"), LocalDate.parse("2026-08-25"));
+		ChangeBookingDateDTO object = new ChangeBookingDateDTO(1L, newCheckInDate, newCheckOutDate);
 		this.mockMvc.perform(patch("/api/admin/change").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isForbidden());
@@ -134,7 +143,7 @@ class BookingApplicationTests {
 	@Test
 	@WithUserDetails("admin@booking.com")
 	void test_admin_changeBookingDates_authorized_checkInDateIsAfterThanCheckOutDate() throws Exception {
-		ChangeBookingDateDTO object = new ChangeBookingDateDTO(1L, LocalDate.parse("2026-08-25"), LocalDate.parse("2026-08-15"));
+		ChangeBookingDateDTO object = new ChangeBookingDateDTO(1L, newCheckOutDate, newCheckInDate);
 		this.mockMvc.perform(patch("/api/admin/change").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isBadRequest());
@@ -143,7 +152,7 @@ class BookingApplicationTests {
 	@Test
 	@WithUserDetails("admin@booking.com")
 	void test_admin_changeBookingDates_authorized_isOk() throws Exception {
-		ChangeBookingDateDTO object = new ChangeBookingDateDTO(1L, LocalDate.parse("2026-08-15"), LocalDate.parse("2026-08-25"));
+		ChangeBookingDateDTO object = new ChangeBookingDateDTO(1L, newCheckInDate, newCheckOutDate);
 		this.mockMvc.perform(patch("/api/admin/change").contentType(MediaType.APPLICATION_JSON)
 				.content(this.objectMapper.writeValueAsString(object)).accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isOk());

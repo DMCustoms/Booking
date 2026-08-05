@@ -1,57 +1,20 @@
 package com.dmcustoms.app.service;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.dmcustoms.app.entity.Booking;
-import com.dmcustoms.app.entity.Customer;
 import com.dmcustoms.app.entity.Room;
-import com.dmcustoms.app.exception.ResourceNotFoundException;
-import com.dmcustoms.app.exception.RoomAlreadyBookedException;
-import com.dmcustoms.app.repository.BookingRepository;
-import com.dmcustoms.app.repository.CustomerRepository;
-import com.dmcustoms.app.repository.RoomRepository;
 
-import lombok.RequiredArgsConstructor;
+public interface BookingService {
 
-@Service
-@RequiredArgsConstructor
-public class BookingService {
-
-	private final RoomRepository roomRepository;
-	private final CustomerRepository customerRepository;
-	private final BookingRepository bookingRepository;
+	public List<Room> searchRooms(Integer guestCount, LocalDate checkInDate, LocalDate checkOutDate);
 	
-	public List<Room> searchRooms(Integer guestCount, LocalDate checkInDate, LocalDate checkOutDate) {
-		return roomRepository.findAvailableRooms(guestCount, checkInDate, checkOutDate);
-	}
-	
-	@Transactional
 	public Booking bookRoom(Integer roomNumber, LocalDate checkInDate, LocalDate checkOutDate, Boolean breakfast, 
-			String comment, String surName, String name, String lastName, String phoneNumber) {
-		Room room = roomRepository.findRoomAndCheckIsAvailableYet(roomNumber, checkInDate, checkOutDate).orElseThrow(() -> new RoomAlreadyBookedException());
-		Customer customer = customerRepository.findCustomerByPhoneNumber(phoneNumber).orElseGet(() -> customerRepository.save(new Customer(surName, name, lastName, phoneNumber, Instant.now())));
-		Booking booking = new Booking(checkInDate, checkOutDate, room, customer, (int) ChronoUnit.DAYS.between(checkInDate, checkOutDate), breakfast, Instant.now(), comment);
-		return bookingRepository.save(booking);
-	}
+			String comment, String surName, String name, String lastName, String phoneNumber);
 	
-	@PreAuthorize("hasRole('ADMIN')")
-	public List<Booking> getBookings() {
-		return bookingRepository.findAll();
-	}
+	public List<Booking> getBookings();
 	
-	@PreAuthorize("hasRole('ADMIN')")
-	public Booking changeBookingDate(Long id, LocalDate checkInDate, LocalDate checkOutDate) {
-		Booking book = bookingRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(String.format("No book with id: %d", id)));
-		book.setCheckIn(checkInDate);
-		book.setCheckOut(checkOutDate);
-		return bookingRepository.save(book);
-	}
+	public Booking changeBookingDate(Long id, LocalDate checkInDate, LocalDate checkOutDate);
 	
 }

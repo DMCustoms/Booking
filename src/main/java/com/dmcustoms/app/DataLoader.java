@@ -37,10 +37,12 @@ public class DataLoader {
 			Room room2 = roomRepository.getReferenceById(33L);
 			Room room3 = roomRepository.getReferenceById(34L);
 			
+			LocalDate currentDate = LocalDate.now();
+			
 			Booking[] bookings = new Booking[] {
-				new Booking(LocalDate.parse("2026-08-01"), LocalDate.parse("2026-08-05"), room1, customers[0], 4, true, Instant.now(), ""),
-				new Booking(LocalDate.parse("2026-08-04"), LocalDate.parse("2026-08-14"), room2, customers[1], 10, true, Instant.now(), ""),
-				new Booking(LocalDate.parse("2026-08-06"), LocalDate.parse("2026-08-07"), room3, customers[2], 1, true, Instant.now(), "")
+				new Booking(currentDate.plusDays(3), currentDate.plusDays(7), room1, customers[0], 4, true, Instant.now(), ""),
+				new Booking(currentDate.plusDays(10), currentDate.plusDays(15), room2, customers[1], 10, true, Instant.now(), ""),
+				new Booking(currentDate.plusDays(7), currentDate.plusDays(8), room3, customers[2], 1, true, Instant.now(), "")
 			};
 			
 			customerRepository.saveAll(Arrays.asList(customers));
